@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cobot Drink Vending</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #020617;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1220px;
+      background: radial-gradient(circle at top, #111827, #020617);
+      border-radius: 24px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.75);
+      padding: 20px 24px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .title-block h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .title-block p {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      overflow: hidden;
+      font-size: 12px;
+      background: rgba(15,23,42,0.9);
+    }
+
+    .lang-toggle button {
+      border: none;
+      padding: 4px 10px;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+    }
+
+    .lang-toggle button.active {
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+    }
+
+    .cart-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 12px;
+    }
+
+    .cart-chip.hidden {
+      display: none;
+    }
+
+    .cart-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    /* SCREENS */
+
+    .screen {
+      display: none;
+      margin-top: 4px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .idle-screen {
+        min-height: 400px;
+    }
+
+    .idle-screen.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .idle-card {
+      text-align: center;
+      padding: 40px 24px;
+      border-radius: 20px;
+      background: radial-gradient(circle at top, #0f172a, #020617);
+      border: 1px solid rgba(148,163,184,0.4);
+      max-width: 520px;
+      margin: 0 auto;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.9);
+    }
+
+    .idle-title {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .idle-sub {
+      font-size: 14px;
+      color: #9ca3af;
+      margin-bottom: 20px;
+    }
+
+    .idle-robot {
+      font-size: 60px;
+      margin-bottom: 18px;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow: 0 18px 35px rgba(34,197,94,0.7);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 22px 40px rgba(34,197,94,0.9);
+    }
+
+    .menu-layout {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .menu-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .app-header {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .title-block h1 {
+        font-size: 22px;
+      }
+
+      .title-block p {
+        font-size: 12px;
+      }
+
+      .header-right {
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 8px;
+      }
+
+      .app {
+        padding: 12px;
+        border-radius: 12px;
+      }
+
+      .title-block h1 {
+        font-size: 20px;
+      }
+
+      .title-block p {
+        font-size: 11px;
+      }
+
+      .header-right {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .cart-chip {
+        font-size: 11px;
+        padding: 3px 8px;
+      }
+
+      .lang-toggle {
+        font-size: 11px;
+      }
+
+      .lang-toggle button {
+        padding: 3px 8px;
+      }
+
+      .idle-card {
+        padding: 30px 20px;
+      }
+
+      .idle-title {
+        font-size: 24px;
+      }
+
+      .idle-sub {
+        font-size: 13px;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .product-card {
+        padding: 8px;
+      }
+
+      .product-image-box {
+        height: 100px;
+        margin: 4px 0 8px;
+      }
+
+      .product-image-box img {
+        height: 90px;
+      }
+
+      .product-name {
+        font-size: 13px;
+      }
+
+      .product-price {
+        font-size: 14px;
+      }
+
+      .btn-add {
+        padding: 10px 12px;
+        font-size: 14px;
+        min-height: 44px; 
+      }
+
+      .btn-pay {
+        padding: 14px 16px;
+        font-size: 16px;
+        min-height: 48px; 
+      }
+
+      .btn-secondary {
+        padding: 8px 14px;
+        font-size: 13px;
+        min-height: 40px; 
+      }
+
+      .btn-primary {
+        padding: 14px 24px;
+        font-size: 16px;
+        min-height: 48px; 
+      }
+
+      .cart-item-qty-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        min-height: 44px; 
+      }
+
+      .cart-item-delete {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        min-height: 44px; 
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 4px;
+      }
+
+      .app {
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .title-block h1 {
+        font-size: 18px;
+      }
+
+      .title-block p {
+        font-size: 10px;
+      }
+
+      .product-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .product-image-box {
+        height: 120px;
+      }
+
+      .product-image-box img {
+        height: 110px;
+      }
+
+      .menu-layout,
+      .payment-layout {
+        gap: 12px;
+      }
+
+      .products-panel,
+      .sidebar,
+      .payment-card,
+      .qr-panel {
+        padding: 10px 12px;
+      }
+
+      .qr-box {
+        min-height: 200px;
+        padding: 8px;
+      }
+
+      .qr-box-inner img {
+        width: 160px;
+        height: 160px;
+      }
+
+      .countdown-timer {
+        padding: 8px 12px;
+      }
+
+      .countdown-value {
+        font-size: 20px;
+      }
+
+      .idle-card {
+        padding: 24px 16px;
+      }
+
+      .idle-title {
+        font-size: 22px;
+      }
+
+      .idle-robot {
+        font-size: 50px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .title-block h1 {
+        font-size: 16px;
+      }
+
+      .cart-chip {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+
+      .lang-toggle button {
+        padding: 2px 6px;
+        font-size: 10px;
+      }
+    }
+
+    @media (max-height: 600px) and (orientation: landscape) {
+      .app {
+        padding: 12px;
+      }
+
+      .idle-screen {
+        min-height: 300px;
+      }
+
+      .idle-card {
+        padding: 20px 24px;
+      }
+
+      .idle-robot {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+
+      .idle-title {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+
+      .idle-sub {
+        font-size: 12px;
+        margin-bottom: 16px;
+      }
+
+      .product-grid {
+        gap: 8px;
+      }
+
+      .product-image-box {
+        height: 90px;
+        margin: 4px 0 6px;
+      }
+
+      .product-image-box img {
+        height: 80px;
+      }
+
+      .cart-items-list {
+        max-height: 120px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .title-block {
+        width: 100%;
+      }
+    }
+
+    .products-panel {
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border-radius: 16px;
+      padding: 12px 14px 16px;
+      border: 1px solid rgba(148,163,184,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-inline: 4px;
+    }
+
+    .panel-header h2 {
+      font-size: 18px;
+    }
+
+    .panel-header span {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .product-grid {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+
+    .product-card {
+      border-radius: 14px;
+      background: radial-gradient(circle at top, #0b1120, #020617);
+      border: 1px solid rgba(148,163,184,0.4);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease, background 0.1s ease;
+    }
+
+    .product-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(56,189,248,0.16), transparent 55%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .product-card:hover::before {
+      opacity: 1;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 35px rgba(15,23,42,0.9);
+      border-color: rgba(56,189,248,0.7);
+    }
+
+    .product-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #9ca3af;
+      align-self: flex-start;
+    }
+
+    .product-image-box {
+      margin: 6px 0 10px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-image-box img {
+      height: 110px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 16px rgba(0,0,0,0.9));
+    }
+
+    .product-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .product-price {
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 4px;
+      color: #f97316;
+    }
+
+    .product-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .btn-add {
+      margin-top: 8px;
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,0.7);
+      background: rgba(6,78,59,0.7);
+      color: #bbf7d0;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+    }
+
+    .btn-add:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(22,163,74,0.8);
+      background: rgba(5,150,105,0.9);
+    }
+
+    .btn-add span.icon {
+      font-size: 16px;
+    }
+
+    .product-card.out-of-stock {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .product-card.out-of-stock .btn-add {
+      background: rgba(75,85,99,0.5);
+      border-color: rgba(75,85,99,0.7);
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .product-card.out-of-stock .btn-add:hover {
+      transform: none;
+      box-shadow: none;
+      background: rgba(75,85,99,0.5);
+    }
+
+    .stock-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(239,68,68,0.9);
+      color: #fff;
+      border: 1px solid rgba(248,113,113,0.9);
+      z-index: 10;
+    }
+
+    .stock-badge.low-stock {
+      background: rgba(245,158,11,0.9);
+      border-color: rgba(251,191,36,0.9);
+    }
+
+
+    .sidebar {
+      background: radial-gradient(circle at top right, #020617, #020617);
+      border-radius: 16px;
+      padding: 12px 14px 16px;
+      border: 1px solid rgba(148,163,184,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .order-header h2 {
+      font-size: 18px;
+    }
+
+    .order-id {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .tag-bank {
+      font-size: 11px;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.7);
+      color: #7dd3fc;
+      background: rgba(8,47,73,0.6);
+    }
+
+    .cart-items-box {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cart-items-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .cart-items-list {
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 3px;
+      padding: 4px 0;
+      border-radius: 6px;
+      transition: background 0.1s ease;
+    }
+
+    .cart-item-row:hover {
+      background: rgba(31,41,55,0.5);
+    }
+
+    .cart-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .cart-item-name {
+      color: #e5e7eb;
+      flex: 1;
+    }
+
+    .cart-item-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      border-radius: 6px;
+      padding: 2px 4px;
+    }
+
+    .cart-item-qty-btn {
+      background: transparent;
+      border: none;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 14px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background 0.1s ease;
+    }
+
+    .cart-item-qty-btn:hover {
+      background: rgba(34,197,94,0.2);
+    }
+
+    .cart-item-qty-btn:active {
+      background: rgba(34,197,94,0.4);
+    }
+
+    .cart-item-qty-value {
+      min-width: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .cart-item-delete {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 14px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background 0.1s ease;
+      margin-left: 4px;
+    }
+
+    .cart-item-delete:hover {
+      background: rgba(239,68,68,0.2);
+    }
+
+    .cart-item-delete:active {
+      background: rgba(239,68,68,0.4);
+    }
+
+    .cart-item-meta {
+      color: #9ca3af;
+      margin-left: 6px;
+      font-size: 11px;
+    }
+
+    .cart-item-empty {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .order-detail-box {
+      margin-top: 2px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px dashed rgba(148,163,184,0.5);
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .label-muted {
+      color: #9ca3af;
+      font-size: 13px;
+    }
+
+    .text-accent {
+      color: #22c55e;
+      font-weight: 600;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(75,85,99,0.8);
+      font-size: 15px;
+    }
+
+    .btn-pay {
+      margin-top: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow: 0 15px 30px rgba(34,197,94,0.6);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+    }
+
+    .btn-pay span.icon {
+      font-size: 18px;
+    }
+
+    .btn-pay:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 20px 40px rgba(34,197,94,0.9);
+    }
+
+    .btn-pay:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 8px 20px rgba(22,163,74,0.8);
+    }
+
+    .btn-pay:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .payment-box {
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(55,65,81,0.9);
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .payment-status {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: #6b7280;
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    .secondary-actions {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(31,41,55,0.95);
+    }
+
+    /* PAYMENT SCREEN */
+
+    .payment-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .payment-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .payment-card {
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(148,163,184,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payment-order-lines {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px dashed rgba(148,163,184,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+    }
+
+    .payment-cart-list {
+      margin-top: 6px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(55,65,81,0.9);
+      padding: 8px 10px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .payment-cart-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .qr-panel {
+      background: radial-gradient(circle at top right, #020617, #020617);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(148,163,184,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-box {
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #020617;
+      border: 1px dashed rgba(75,85,99,0.9);
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      animation: breathe 2.5s ease-in-out infinite;
+    }
+
+    .qr-box-inner img {
+      width: 190px;
+      height: 190px;
+      max-width: 100%;
+      border-radius: 14px;
+      background: #fff;
+      padding: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .qr-box-inner img {
+        width: 180px;
+        height: 180px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .qr-box-inner img {
+        width: 160px;
+        height: 160px;
+      }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .status-pill.pending {
+      background: rgba(30,64,175,0.4);
+      color: #bfdbfe;
+      border: 1px solid rgba(59,130,246,0.8);
+    }
+
+    .status-pill.paid {
+      background: rgba(22,101,52,0.5);
+      color: #bbf7d0;
+      border: 1px solid rgba(34,197,94,0.9);
+    }
+
+    .status-pill.done {
+      background: rgba(22,101,52,0.5);
+      color: #bbf7d0;
+      border: 1px solid rgba(34,197,94,0.9);
+    }
+
+    .status-pill.error {
+      background: rgba(127,29,29,0.7);
+      color: #fecaca;
+      border: 1px solid rgba(248,113,113,0.9);
+    }
+
+    /* COUNTDOWN TIMER */
+    .countdown-timer {
+      margin: 8px 0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.4);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .countdown-label {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .countdown-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #22c55e;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+    }
+
+    .countdown-timer.warning .countdown-value {
+      color: #f97316;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .countdown-timer.danger .countdown-value {
+      color: #ef4444;
+      animation: pulse 0.5s ease-in-out infinite;
+    }
+
+    /* ANIMATIONS */
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52,211,153,0.0); }
+      50% { transform: scale(1.01); box-shadow: 0 0 30px 0 rgba(52,211,153,0.4); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="title-block">
+      <h1 id="titleText">COBOT DRINK VENDING</h1>
+      <p id="subtitleText">Chọn đồ uống · Thanh toán · Robot tự động lấy nước</p>
+    </div>
+    <div class="header-right">
+      <div class="cart-chip">
+        <span class="cart-dot"></span>
+        <span id="cartChipLabel">Giỏ hàng: 0 món</span>
+      </div>
+      <div class="lang-toggle">
+        <button id="btnLangVi" class="active">VI</button>
+        <button id="btnLangEn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCREEN: IDLE -->
+  <section id="screenIdle" class="screen active idle-screen">
+    <div class="idle-card">
+      <div class="idle-robot">🥤</div>
+      <div id="idleTitle" class="idle-title">Xin chào!</div>
+      <div id="idleSub" class="idle-sub">
+        Chạm nút “Bắt đầu” để gọi cobot bán nước. Màn hình sẽ chuyển sang bước chọn đồ uống.
+      </div>
+      <button id="btnStart" class="btn-primary">
+        <span>▶</span>
+        <span id="idleBtnText">Bắt đầu</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN: MENU -->
+  <section id="screenMenu" class="screen">
+    <div class="menu-layout">
+
+      <!-- LEFT: PRODUCTS -->
+      <section class="products-panel">
+        <div class="panel-header">
+          <h2 id="menuTitle">Chọn đồ uống</h2>
+          <span id="menuHint">Chạm để chọn và thêm vào giỏ</span>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #9ca3af;">
+            <div>Đang tải sản phẩm...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CART SIDEBAR -->
+      <aside class="sidebar">
+        <div class="order-header">
+          <div>
+            <h2 id="cartTitle">Đơn hàng hiện tại</h2>
+            <div class="order-id" id="orderIdLabelMenu">Order: chưa tạo</div>
+          </div>
+        </div>
+
+        <div class="cart-items-box">
+          <div class="cart-items-header">
+            <span id="cartBoxTitle">Giỏ hàng</span>
+            <span id="cartCountSmall">0 món</span>
+          </div>
+          <div class="cart-items-list" id="cartItemsList">
+            <div class="cart-item-empty" id="cartEmptyText">Chưa có sản phẩm.</div>
+          </div>
+        </div>
+
+        <div class="order-detail-box">
+          <div class="order-line">
+            <span class="label-muted" id="lblDrink">Đồ uống</span>
+            <span id="selectedItemLabel">Chưa chọn</span>
+          </div>
+          <div class="order-line">
+            <span class="label-muted" id="lblUnitPrice">Đơn giá</span>
+            <span id="selectedPriceLabel">0₫</span>
+          </div>
+          <div class="total-line">
+            <span id="lblTotal">Tổng thanh toán</span>
+            <span id="totalAmountLabel" class="text-accent">0₫</span>
+          </div>
+        </div>
+
+        <button class="btn-pay" id="btnGoPayment">
+          <span class="icon">💳</span>
+          <span id="btnGoPaymentText">Thanh toán</span>
+        </button>
+
+        <div class="payment-box">
+          <div class="payment-status" id="paymentStatusMenu">
+            Chọn đồ uống, thêm vào giỏ, sau đó bấm “Thanh toán” để tạo yêu cầu thanh toán.
+          </div>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="btn-secondary" id="btnCancelMenu">
+            ⟲ <span id="btnCancelMenuText">Hủy / Reset đơn</span>
+          </button>
+        </div>
+
+        <div class="footer-note" id="footerNoteMenu">
+          Sau khi thanh toán thành công, cobot sẽ tự động lấy nước và đưa ra khay.
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- SCREEN: PAYMENT -->
+  <section id="screenPayment" class="screen">
+    <div class="payment-layout">
+
+      <div class="payment-card">
+        <div class="order-header">
+          <div>
+            <h2 id="payTitle">Thanh toán</h2>
+            <div class="order-id" id="orderIdLabelPay">Order: ...</div>
+          </div>
+          <span class="status-pill pending" id="statusPill">
+            ⏳ <span id="statusPillText">Đang chờ thanh toán</span>
+          </span>
+        </div>
+
+        <div class="payment-order-lines">
+          <div class="order-line">
+            <span class="label-muted" id="payLblDrink">Đồ uống</span>
+            <span id="paySelectedItemLabel">—</span>
+          </div>
+          <div class="order-line">
+            <span class="label-muted" id="payLblUnitPrice">Thành tiền</span>
+            <span id="paySelectedPriceLabel">0₫</span>
+          </div>
+          <div class="total-line">
+            <span id="payLblTotal">Tổng thanh toán</span>
+            <span id="payTotalAmountLabel" class="text-accent">0₫</span>
+          </div>
+        </div>
+
+        <div class="payment-cart-list" id="paymentCartList">
+        </div>
+
+        <div class="secondary-actions" style="margin-top:10px;">
+          <button class="btn-secondary" id="btnBackToMenu">
+            ← <span id="btnBackToMenuText">Quay lại chọn thêm</span>
+          </button>
+          <button class="btn-secondary" id="btnCancelPay">
+            ⟲ <span id="btnCancelPayText">Hủy / Reset đơn</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qr-panel">
+        <div id="payStatusText">
+        </div>
+        <div class="countdown-timer" id="countdownTimer">
+          <div class="countdown-label" id="countdownLabel">Thời gian còn lại:</div>
+          <div class="countdown-value" id="countdownValue">02:00</div>
+        </div>
+        <div class="qr-box" id="qrBox">
+          <div class="qr-box-inner" id="qrBoxInner">
+            <div style="font-size:13px; color:#9ca3af;">
+              QR thanh toán sẽ hiển thị tại đây sau khi tạo đơn.
+            </div>
+          </div>
+        </div>
+        <div class="footer-note" id="footerNotePay">
+          Khi hệ thống xác nhận thanh toán, cobot sẽ lấy nước. Sau khi hoàn tất, màn hình sẽ tự quay về trang chờ.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <audio id="sfxAdd" src="/static/sfx/add.mp3" preload="auto"></audio>
+  <audio id="sfxSuccess" src="/static/sfx/success.mp3" preload="auto"></audio>
+  <audio id="sfxError" src="/static/sfx/error.mp3" preload="auto"></audio>
+</div>
+
+<script>
+  const i18n = {
+    vi: {
+      title: "COBOT DRINK VENDING",
+      subtitle: "Chọn đồ uống · Thanh toán · Robot tự động lấy nước",
+
+      idleTitle: "Xin chào!",
+      idleSub: "Chạm nút “Bắt đầu” để gọi cobot bán nước. Màn hình sẽ chuyển sang bước chọn đồ uống.",
+      idleBtn: "Bắt đầu",
+
+      cartLabel: (n) => `Giỏ hàng: ${n} món`,
+      cartBoxTitle: "Giỏ hàng",
+      cartEmpty: "Chưa có sản phẩm.",
+      cartCount: (n) => `${n} món`,
+
+      menuTitle: "Chọn đồ uống",
+      menuHint: "Chạm để chọn và thêm vào giỏ",
+
+      addToCart: "Thêm vào giỏ",
+
+      lblDrink: "Đồ uống",
+      lblUnitPrice: "Tổng tiền",
+      lblTotal: "Tổng thanh toán",
+
+      status_no_selection: "Chưa có sản phẩm trong giỏ. Hãy chọn đồ uống và thêm vào giỏ.",
+      status_ready_to_pay: "Giỏ hàng đã sẵn sàng. Bấm “Thanh toán” để tạo yêu cầu thanh toán.",
+      status_creating_order: "Đang tạo order và QR code thanh toán...",
+      status_backend_error: "Lỗi tạo order từ server. Vui lòng thử lại hoặc liên hệ nhân viên.",
+      status_waiting_payment: "Đang chờ thanh toán...",
+      status_paid: "Đã thanh toán thành công! Đơn hàng của bạn đang được xử lý. Vui lòng chờ robot lấy đồ uống.",
+      status_done: "Hoàn tất! Vui lòng nhận đồ uống.",
+      status_amount_mismatch: "Thanh toán KHÔNG HỢP LỆ: số tiền không khớp với đơn hàng. Vui lòng liên hệ nhân viên.",
+      status_cancelled: "Đơn đã được hủy.",
+      status_timeout: "Hết thời gian thanh toán, đơn đã bị hủy.",
+
+      btnPay: "Thanh toán",
+      btnCancel: "Hủy / Reset đơn",
+      footerMenu: "Sau khi thanh toán thành công, cobot sẽ tự động lấy nước và đưa ra khay.",
+
+      payTitle: "Thanh toán",
+      payLblDrink: "Đồ uống",
+      payLblUnitPrice: "Thành tiền",
+      payLblTotal: "Tổng thanh toán",
+
+      btnBackToMenu: "Quay lại chọn thêm",
+      btnCancelPay: "Hủy / Reset đơn",
+
+      payFooter: "",
+      payCartHeader: "Chi tiết giỏ hàng",
+
+      statusPill_pending: "Đang chờ thanh toán",
+      statusPill_paid: "Đã thanh toán",
+      statusPill_done: "Hoàn tất",
+      statusPill_error: "Có lỗi thanh toán",
+
+      countdownLabel: "Thời gian còn lại:",
+      countdownExpired: "Hết thời gian thanh toán",
+
+      drinkVolume: (v) => v
+    },
+    en: {
+      title: "COBOT DRINK VENDING",
+      subtitle: "Choose drink · Pay · Robot serves automatically",
+
+      idleTitle: "Welcome!",
+      idleSub: "Tap “Start” to begin. The cobot will serve drinks after payment is completed.",
+      idleBtn: "Start",
+
+      cartLabel: (n) => `Cart: ${n} item${n === 1 ? "" : "s"}`,
+      cartBoxTitle: "Cart",
+      cartEmpty: "No items yet.",
+      cartCount: (n) => `${n} item${n === 1 ? "" : "s"}`,
+
+      menuTitle: "Choose your drink",
+      menuHint: "Tap a drink and add to cart",
+
+      addToCart: "Add to cart",
+
+      lblDrink: "Drink",
+      lblUnitPrice: "Total",
+      lblTotal: "Total payment",
+
+      status_no_selection: "Your cart is empty. Please add at least one drink.",
+      status_ready_to_pay: "Cart is ready. Tap “Pay” to create payment request.",
+      status_creating_order: "Creating order and VietQR...",
+      status_backend_error: "Failed to create order from server. Please try again or contact staff.",
+      status_waiting_payment: "Waiting for payment...",
+      status_paid: "Payment successful! Your order is being processed. Please wait for the robot to prepare your drink.",
+      status_done: "Done! Please take your drink.",
+      status_amount_mismatch: "INVALID PAYMENT: transferred amount does not match order. Please contact staff.",
+      status_cancelled: "Order has been cancelled.",
+      status_timeout: "Payment time expired, order has been cancelled.",
+
+      btnPay: "Pay",
+      btnCancel: "Cancel / Reset",
+      footerMenu: "After payment is confirmed, the cobot will automatically serve your drink.",
+
+      payTitle: "Payment",
+      payLblDrink: "Drink",
+      payLblUnitPrice: "Subtotal",
+      payLblTotal: "Total",
+
+      btnBackToMenu: "Back to menu",
+      btnCancelPay: "Cancel / Reset",
+
+      payFooter: "When payment is confirmed, your order will be added to the queue. The robot will process orders sequentially. You can create a new order immediately after payment.",
+      payCartHeader: "Cart detail",
+
+      statusPill_pending: "Waiting for payment",
+      statusPill_paid: "Paid",
+      statusPill_done: "Done",
+      statusPill_error: "Payment error",
+
+      countdownLabel: "Time remaining:",
+      countdownExpired: "Payment time expired",
+
+      drinkVolume: (v) => v
+    }
+  };
+
+  let currentLang = "vi";
+
+  function t(key, arg) {
+    const pack = i18n[currentLang] || i18n.vi;
+    const val = pack[key];
+    if (typeof val === "function") return val(arg);
+    return val ?? key;
+  }
+
+  // ========= STATE =========
+  const screenIdle = document.getElementById("screenIdle");
+  const cartChip = document.querySelector(".cart-chip");
+  
+  if (screenIdle && screenIdle.classList.contains("active") && cartChip) {
+    cartChip.classList.add("hidden");
+  }
+  const screenMenu = document.getElementById("screenMenu");
+  const screenPayment = document.getElementById("screenPayment");
+
+  const btnStart = document.getElementById("btnStart");
+  const btnLangVi = document.getElementById("btnLangVi");
+  const btnLangEn = document.getElementById("btnLangEn");
+
+  const productGrid = document.getElementById("productGrid");
+  let productCards = []; 
+
+  const cartItemsList = document.getElementById("cartItemsList");
+  const cartCountSmall = document.getElementById("cartCountSmall");
+  const cartEmptyText = document.getElementById("cartEmptyText");
+  const cartChipLabel = document.getElementById("cartChipLabel");
+
+  const selectedItemLabel = document.getElementById("selectedItemLabel");
+  const selectedPriceLabel = document.getElementById("selectedPriceLabel");
+  const totalAmountLabel = document.getElementById("totalAmountLabel");
+  const paymentStatusMenu = document.getElementById("paymentStatusMenu");
+  const btnGoPayment = document.getElementById("btnGoPayment");
+  const btnCancelMenu = document.getElementById("btnCancelMenu");
+
+  const orderIdLabelMenu = document.getElementById("orderIdLabelMenu");
+  const orderIdLabelPay = document.getElementById("orderIdLabelPay");
+
+  const paymentCartList = document.getElementById("paymentCartList");
+  const paySelectedItemLabel = document.getElementById("paySelectedItemLabel");
+  const paySelectedPriceLabel = document.getElementById("paySelectedPriceLabel");
+  const payTotalAmountLabel = document.getElementById("payTotalAmountLabel");
+  const statusPill = document.getElementById("statusPill");
+  const statusPillText = document.getElementById("statusPillText");
+  const payStatusText = document.getElementById("payStatusText");
+  const qrBoxInner = document.getElementById("qrBoxInner");
+
+  const btnBackToMenu = document.getElementById("btnBackToMenu");
+  const btnCancelPay = document.getElementById("btnCancelPay");
+
+  const sfxAdd = document.getElementById("sfxAdd");
+  const sfxSuccess = document.getElementById("sfxSuccess");
+  const sfxError = document.getElementById("sfxError");
+
+  function playSound(soundElement) {
+    if (soundElement) {
+      try {
+        soundElement.currentTime = 0;
+        soundElement.play().catch(() => {});
+      } catch (e) {}
+    }
+  }
+
+  const countdownTimer = document.getElementById("countdownTimer");
+  const countdownLabel = document.getElementById("countdownLabel");
+  const countdownValue = document.getElementById("countdownValue");
+
+  let cart = []; // [{code, nameVi, nameEn, price, qty}]
+  let currentOrderId = null;
+  let orderStatusTimer = null;
+  let autoResetTimer = null;
+  let countdownTimerInterval = null;
+  let countdownSeconds = 120;
+
+  // ========= HELPERS =========
+  function formatCurrency(vnd) {
+    const n = Number(vnd) || 0;
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "₫";
+  }
+
+  function getCartTotal() {
+    return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  }
+
+  function getCartCount() {
+    return cart.reduce((sum, item) => sum + item.qty, 0);
+  }
+
+  function showScreen(name) {
+    screenIdle.classList.remove("active");
+    screenMenu.classList.remove("active");
+    screenPayment.classList.remove("active");
+    
+    const cartChip = document.querySelector(".cart-chip");
+    
+    if (name === "idle") {
+      screenIdle.classList.add("active");
+      if (cartChip) cartChip.classList.add("hidden");
+    } else {
+      if (cartChip) cartChip.classList.remove("hidden");
+      if (name === "menu") screenMenu.classList.add("active");
+      else if (name === "payment") {
+        screenPayment.classList.add("active");
+        if (currentOrderId && !countdownTimerInterval) {
+          startCountdown();
+        }
+      }
+    }
+  }
+
+  function clearTimers() {
+    if (orderStatusTimer) {
+      clearInterval(orderStatusTimer);
+      orderStatusTimer = null;
+    }
+    if (autoResetTimer) {
+      clearTimeout(autoResetTimer);
+      autoResetTimer = null;
+    }
+    if (countdownTimerInterval) {
+      clearInterval(countdownTimerInterval);
+      countdownTimerInterval = null;
+    }
+  }
+
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function startCountdown() {
+    countdownSeconds = 120; 
+    countdownValue.textContent = formatTime(countdownSeconds);
+    countdownTimer.className = "countdown-timer";
+    
+    if (countdownTimerInterval) {
+      clearInterval(countdownTimerInterval);
+    }
+    
+    countdownTimerInterval = setInterval(() => {
+      countdownSeconds--;
+      
+      if (countdownSeconds <= 0) {
+        countdownSeconds = 0;
+        countdownValue.textContent = "00:00";
+        countdownTimer.className = "countdown-timer danger";
+        clearInterval(countdownTimerInterval);
+        countdownTimerInterval = null;
+        
+        payStatusText.textContent = t("countdownExpired");
+      } else {
+        countdownValue.textContent = formatTime(countdownSeconds);
+        
+        if (countdownSeconds <= 30) {
+          countdownTimer.className = "countdown-timer danger";
+        } else if (countdownSeconds <= 60) {
+          countdownTimer.className = "countdown-timer warning";
+        } else {
+          countdownTimer.className = "countdown-timer";
+        }
+      }
+    }, 1000);
+  }
+
+  function stopCountdown() {
+    if (countdownTimerInterval) {
+      clearInterval(countdownTimerInterval);
+      countdownTimerInterval = null;
+    }
+    countdownTimer.className = "countdown-timer";
+  }
+
+  function resetOrderState() {
+    currentOrderId = null;
+    clearTimers();
+    orderIdLabelMenu.textContent = "Order: " + (currentLang === "vi" ? "chưa tạo" : "not created");
+    orderIdLabelPay.textContent = "Order: —";
+    statusPill.className = "status-pill pending";
+    statusPillText.textContent = t("statusPill_pending");
+  }
+
+  function resetCart() {
+    cart = [];
+    updateCartUI();
+  }
+
+  function resetAllToIdle(messageKey) {
+    clearTimers();
+    currentOrderId = null;
+    resetCart();
+    resetOrderState();
+    if (messageKey) {
+      paymentStatusMenu.textContent = t(messageKey);
+    } else {
+      paymentStatusMenu.textContent = t("status_no_selection");
+    }
+    showScreen("idle");
+  }
+
+  // ========= UI UPDATES =========
+  function updateCartUI() {
+    const total = getCartTotal();
+    const count = getCartCount();
+
+    cartChipLabel.textContent = t("cartLabel", count);
+
+    if (cartCountSmall) {
+      cartCountSmall.textContent = t("cartCount", count);
+    }
+
+    if (cartItemsList) {
+      cartItemsList.innerHTML = "";
+      if (count === 0) {
+        const empty = document.createElement("div");
+        empty.className = "cart-item-empty";
+        empty.textContent = t("cartEmpty");
+        cartItemsList.appendChild(empty);
+      } else {
+        cart.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "cart-item-row";
+
+          const left = document.createElement("div");
+          left.className = "cart-item-left";
+
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "cart-item-name";
+          const name = currentLang === "vi" ? item.nameVi : item.nameEn;
+          nameDiv.textContent = name;
+
+          const qtyControls = document.createElement("div");
+          qtyControls.className = "cart-item-qty-controls";
+
+          const btnMinus = document.createElement("button");
+          btnMinus.className = "cart-item-qty-btn";
+          btnMinus.textContent = "−";
+          btnMinus.title = currentLang === "vi" ? "Giảm số lượng" : "Decrease quantity";
+          btnMinus.addEventListener("click", (e) => {
+            e.stopPropagation();
+            decreaseCartItem(index);
+          });
+
+          const qtyValue = document.createElement("span");
+          qtyValue.className = "cart-item-qty-value";
+          qtyValue.textContent = item.qty;
+
+          const btnPlus = document.createElement("button");
+          btnPlus.className = "cart-item-qty-btn";
+          btnPlus.textContent = "+";
+          btnPlus.title = currentLang === "vi" ? "Tăng số lượng" : "Increase quantity";
+          btnPlus.addEventListener("click", (e) => {
+            e.stopPropagation();
+            increaseCartItem(index);
+          });
+
+          qtyControls.appendChild(btnMinus);
+          qtyControls.appendChild(qtyValue);
+          qtyControls.appendChild(btnPlus);
+
+          const btnDelete = document.createElement("button");
+          btnDelete.className = "cart-item-delete";
+          btnDelete.textContent = "×";
+          btnDelete.title = currentLang === "vi" ? "Xóa sản phẩm" : "Remove item";
+          btnDelete.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeCartItem(index);
+          });
+
+          left.appendChild(nameDiv);
+          left.appendChild(qtyControls);
+          left.appendChild(btnDelete);
+
+          const right = document.createElement("div");
+          right.className = "cart-item-meta";
+          right.textContent = formatCurrency(item.price * item.qty);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          cartItemsList.appendChild(row);
+        });
+      }
+    }
+
+    if (count === 0) {
+      selectedItemLabel.textContent = currentLang === "vi" ? "Chưa chọn" : "No selection";
+    } else if (count === 1) {
+      const item = cart[0];
+      selectedItemLabel.textContent = currentLang === "vi" ? item.nameVi : item.nameEn;
+    } else {
+      selectedItemLabel.textContent = currentLang === "vi"
+        ? `${count} món`
+        : `${count} items`;
+    }
+
+    selectedPriceLabel.textContent = formatCurrency(total);
+    totalAmountLabel.textContent = formatCurrency(total);
+
+    if (count === 0) {
+      paymentStatusMenu.textContent = t("status_no_selection");
+    } else {
+      paymentStatusMenu.textContent = t("status_ready_to_pay");
+    }
+
+    btnGoPayment.disabled = total <= 0;
+  }
+
+  function renderPaymentSummary() {
+    const total = getCartTotal();
+    const count = getCartCount();
+
+    if (count === 0) {
+      paySelectedItemLabel.textContent = currentLang === "vi" ? "Chưa chọn" : "No selection";
+      paySelectedPriceLabel.textContent = "0₫";
+    } else if (count === 1) {
+      const item = cart[0];
+      const name = currentLang === "vi" ? item.nameVi : item.nameEn;
+      paySelectedItemLabel.textContent = `${name} × ${item.qty}`;
+      paySelectedPriceLabel.textContent = formatCurrency(item.price * item.qty);
+    } else {
+      const name = currentLang === "vi"
+        ? `${count} món`
+        : `${count} items`;
+      paySelectedItemLabel.textContent = name;
+      paySelectedPriceLabel.textContent = formatCurrency(total);
+    }
+    payTotalAmountLabel.textContent = formatCurrency(total);
+
+    paymentCartList.innerHTML = "";
+    const header = document.createElement("div");
+    header.style.fontSize = "13px";
+    header.style.marginBottom = "4px";
+    header.style.color = "#e5e7eb";
+    header.textContent = t("payCartHeader");
+    paymentCartList.appendChild(header);
+
+    if (count === 0) {
+      const empty = document.createElement("div");
+      empty.className = "cart-item-empty";
+      empty.textContent = t("cartEmpty");
+      paymentCartList.appendChild(empty);
+    } else {
+      cart.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "payment-cart-row";
+
+        const left = document.createElement("div");
+        const nm = currentLang === "vi" ? item.nameVi : item.nameEn;
+        left.textContent = `${nm} × ${item.qty}`;
+
+        const right = document.createElement("div");
+        right.textContent = formatCurrency(item.price * item.qty);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        paymentCartList.appendChild(row);
+      });
+    }
+  }
+
+  function applyLanguage() {
+    document.getElementById("titleText").textContent = t("title");
+    document.getElementById("subtitleText").textContent = t("subtitle");
+
+    document.getElementById("idleTitle").textContent = t("idleTitle");
+    document.getElementById("idleSub").textContent = t("idleSub");
+    document.getElementById("idleBtnText").textContent = t("idleBtn");
+
+    document.getElementById("menuTitle").textContent = t("menuTitle");
+    document.getElementById("menuHint").textContent = t("menuHint");
+
+    document.getElementById("cartBoxTitle").textContent = t("cartBoxTitle");
+    document.getElementById("cartTitle").textContent =
+      currentLang === "vi" ? "Đơn hàng hiện tại" : "Current order";
+
+    document.getElementById("lblDrink").textContent = t("lblDrink");
+    document.getElementById("lblUnitPrice").textContent = t("lblUnitPrice");
+    document.getElementById("lblTotal").textContent = t("lblTotal");
+    document.getElementById("btnGoPaymentText").textContent = t("btnPay");
+    document.getElementById("btnCancelMenuText").textContent = t("btnCancel");
+    document.getElementById("footerNoteMenu").textContent = t("footerMenu");
+
+    document.getElementById("payTitle").textContent = t("payTitle");
+    document.getElementById("payLblDrink").textContent = t("payLblDrink");
+    document.getElementById("payLblUnitPrice").textContent = t("payLblUnitPrice");
+    document.getElementById("payLblTotal").textContent = t("payLblTotal");
+    document.getElementById("btnBackToMenuText").textContent = t("btnBackToMenu");
+    document.getElementById("btnCancelPayText").textContent = t("btnCancelPay");
+    document.getElementById("footerNotePay").textContent = t("payFooter");
+    countdownLabel.textContent = t("countdownLabel");
+
+    if (statusPill.classList.contains("pending")) {
+      statusPillText.textContent = t("statusPill_pending");
+    } else if (statusPill.classList.contains("paid")) {
+      statusPillText.textContent = t("statusPill_paid");
+    } else if (statusPill.classList.contains("done")) {
+      statusPillText.textContent = t("statusPill_done");
+    } else if (statusPill.classList.contains("error")) {
+      statusPillText.textContent = t("statusPill_error");
+    }
+
+    productCards = document.querySelectorAll(".product-card");
+    productCards.forEach(card => {
+      const tagEl = card.querySelector("[data-i18n-tag]");
+      const nameEl = card.querySelector("[data-i18n-name]");
+      const priceEl = card.querySelector("[data-i18n-price]");
+      const volEl = card.querySelector("[data-i18n-volume]");
+      const btnLabel = card.querySelector("[data-i18n-add-text]");
+      const price = parseInt(card.dataset.price, 10) || 0;
+      const nameVi = card.dataset.nameVi;
+      const nameEn = card.dataset.nameEn;
+      const tagVi = card.dataset.tagVi;
+      const tagEn = card.dataset.tagEn;
+      const vol = card.dataset.volume;
+
+      if (tagEl) tagEl.textContent = currentLang === "vi" ? tagVi : tagEn;
+      if (nameEl) nameEl.textContent = currentLang === "vi" ? nameVi : nameEn;
+      if (priceEl) priceEl.textContent = formatCurrency(price);
+      if (volEl) volEl.textContent = i18n[currentLang].drinkVolume(vol);
+      if (btnLabel) btnLabel.textContent = t("addToCart");
+    });
+
+    cartChipLabel.textContent = t("cartLabel", getCartCount());
+    if (cartCountSmall) {
+      cartCountSmall.textContent = t("cartCount", getCartCount());
+    }
+
+    if (cartItemsList && cartItemsList.children.length === 1 &&
+      cartItemsList.children[0].classList.contains("cart-item-empty")) {
+      cartItemsList.children[0].textContent = t("cartEmpty");
+    }
+
+    updateCartUI();
+    renderPaymentSummary();
+  }
+
+  // ========= CART ACTIONS =========
+  function increaseCartItem(index) {
+    if (index < 0 || index >= cart.length) return;
+    
+    const item = cart[index];
+    const card = Array.from(productCards).find(c => c.dataset.code === item.code);
+    
+    if (!card) return;
+    
+    const stock = parseInt(card.dataset.stock, 10) || 0;
+    const currentQty = item.qty;
+    
+    if (currentQty + 1 > stock) {
+      playSound(sfxError);
+      alert(currentLang === "vi"
+        ? `Số lượng yêu cầu vượt quá tồn kho! (Còn lại: ${stock})`
+        : `Quantity exceeds available stock! (Remaining: ${stock})`);
+      return;
+    }
+    
+    item.qty += 1;
+    playSound(sfxAdd);
+    updateCartUI();
+  }
+
+  function decreaseCartItem(index) {
+    if (index < 0 || index >= cart.length) return;
+    
+    const item = cart[index];
+    
+    if (item.qty > 1) {
+      item.qty -= 1;
+      playSound(sfxAdd);
+      updateCartUI();
+    } else {
+      // Nếu qty = 1, xóa item
+      removeCartItem(index);
+    }
+  }
+
+  function removeCartItem(index) {
+    if (index < 0 || index >= cart.length) return;
+    
+    const item = cart[index];
+    const name = currentLang === "vi" ? item.nameVi : item.nameEn;
+    
+    if (confirm(currentLang === "vi" 
+      ? `Bạn có chắc muốn xóa "${name}" khỏi giỏ hàng?`
+      : `Are you sure you want to remove "${name}" from cart?`)) {
+      cart.splice(index, 1);
+      playSound(sfxError);
+      updateCartUI();
+    }
+  }
+
+  function addToCartFromCard(card) {
+    const code = card.dataset.code;
+    const price = parseInt(card.dataset.price, 10) || 0;
+    const nameVi = card.dataset.nameVi;
+    const nameEn = card.dataset.nameEn;
+    const stock = parseInt(card.dataset.stock, 10) || 0;
+
+    if (stock <= 0) {
+      playSound(sfxError);
+      alert(currentLang === "vi" 
+        ? `Sản phẩm ${nameVi} đã hết hàng!` 
+        : `Product ${nameEn} is out of stock!`);
+      return;
+    }
+
+    const existing = cart.find(item => item.code === code);
+    const currentQty = existing ? existing.qty : 0;
+    
+    if (currentQty + 1 > stock) {
+      playSound(sfxError);
+      alert(currentLang === "vi"
+        ? `Số lượng yêu cầu vượt quá tồn kho! (Còn lại: ${stock})`
+        : `Quantity exceeds available stock! (Remaining: ${stock})`);
+      return;
+    }
+
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ code, price, nameVi, nameEn, qty: 1 });
+    }
+
+    playSound(sfxAdd);
+    updateCartUI();
+  }
+
+  // ========= API & PAYMENT FLOW =========
+  async function createOrderAndGoPayment() {
+    const total = getCartTotal();
+    const count = getCartCount();
+
+    if (total <= 0 || count === 0) {
+      paymentStatusMenu.textContent = t("status_no_selection");
+      return;
+    }
+
+    try {
+      btnGoPayment.disabled = true;
+      paymentStatusMenu.textContent = t("status_creating_order");
+
+      const res = await fetch("/api/create_order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_code: cart[0].code,
+          item_name: (count === 1
+            ? (currentLang === "vi" ? cart[0].nameVi : cart[0].nameEn)
+            : (currentLang === "vi" ? `${count} món` : `${count} items`)),
+          price: total,
+          cart_items: cart
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.error("Create order error:", data);
+        paymentStatusMenu.textContent = t("status_backend_error");
+        btnGoPayment.disabled = false;
+        playSound(sfxError); // Phát âm thanh lỗi
+        return;
+      }
+
+      currentOrderId = data.order_id;
+      const payUrl = data.pay_url;
+
+      orderIdLabelMenu.textContent = "Order: " + currentOrderId;
+      orderIdLabelPay.textContent = "Order: " + currentOrderId;
+
+      renderPaymentSummary();
+      statusPill.className = "status-pill pending";
+      statusPillText.textContent = t("statusPill_pending");
+
+      qrBoxInner.innerHTML = `
+        <div class="qr-box-inner">
+          <img src="${payUrl}" alt="QR">
+        </div>
+      `;
+
+      showScreen("payment");
+
+      startCountdown();
+
+      if (orderStatusTimer) clearInterval(orderStatusTimer);
+      orderStatusTimer = setInterval(pollOrderStatus, 4000);
+
+    } catch (err) {
+      console.error(err);
+      paymentStatusMenu.textContent = t("status_backend_error");
+    } finally {
+      btnGoPayment.disabled = false;
+    }
+  }
+
+  async function pollOrderStatus() {
+    if (!currentOrderId) return;
+    try {
+      const res = await fetch(`/api/orders/${currentOrderId}`);
+      const data = await res.json();
+      if (!res.ok) {
+        console.warn("Status not ok", data);
+        return;
+      }
+
+      const st = data.status;
+
+      if (st === "PENDING_PAYMENT") {
+        statusPill.className = "status-pill pending";
+        statusPillText.textContent = t("statusPill_pending");
+        payStatusText.textContent = t("status_waiting_payment");
+      } else if (st === "PAID") {
+        statusPill.className = "status-pill paid";
+        statusPillText.textContent = t("statusPill_paid");
+        payStatusText.textContent = t("status_paid");
+        stopCountdown();
+        playSound(sfxSuccess);
+        
+        clearInterval(orderStatusTimer);
+        orderStatusTimer = null;
+        
+        if (autoResetTimer) clearTimeout(autoResetTimer);
+        autoResetTimer = setTimeout(() => {
+          resetAllToIdle();
+        }, 3000);
+      } else if (st === "DONE") {
+        statusPill.className = "status-pill done";
+        statusPillText.textContent = t("statusPill_done");
+        payStatusText.textContent = t("status_done");
+
+        stopCountdown();
+        clearInterval(orderStatusTimer);
+        orderStatusTimer = null;
+
+      } else if (st === "AMOUNT_MISMATCH") {
+        statusPill.className = "status-pill error";
+        statusPillText.textContent = t("statusPill_error");
+        payStatusText.textContent = t("status_amount_mismatch");
+
+        stopCountdown(); 
+        clearInterval(orderStatusTimer);
+        orderStatusTimer = null;
+        playSound(sfxError);
+      } else if (st === "TIMEOUT") {
+        statusPill.className = "status-pill error";
+        statusPillText.textContent = t("statusPill_error");
+        payStatusText.textContent = t("status_timeout");
+        stopCountdown(); 
+        clearInterval(orderStatusTimer);
+        orderStatusTimer = null;
+        playSound(sfxError); 
+        setTimeout(() => {
+          resetAllToIdle("status_timeout");
+        }, 2000);
+      } else {
+        statusPill.className = "status-pill error";
+        statusPillText.textContent = t("statusPill_error");
+        payStatusText.textContent = "Status: " + st;
+      }
+    } catch (err) {
+      console.error("pollOrderStatus error", err);
+    }
+  }
+
+  // ========= EVENT BINDINGS =========
+  btnStart.addEventListener("click", () => {
+    resetCart();
+    resetOrderState();
+    paymentStatusMenu.textContent = t("status_no_selection");
+    showScreen("menu");
+  });
+
+  productCards.forEach(card => {
+    const btn = card.querySelector("[data-btn-add]");
+    if (btn) {
+      btn.addEventListener("click", () => addToCartFromCard(card));
+    }
+  });
+
+  btnGoPayment.addEventListener("click", () => {
+    createOrderAndGoPayment();
+  });
+
+  btnCancelMenu.addEventListener("click", () => {
+    resetAllToIdle("status_cancelled");
+  });
+
+  btnBackToMenu.addEventListener("click", () => {
+    stopCountdown(); 
+    showScreen("menu");
+  });
+
+  btnCancelPay.addEventListener("click", () => {
+    stopCountdown(); 
+    resetAllToIdle("status_cancelled");
+  });
+
+  btnLangVi.addEventListener("click", () => {
+    currentLang = "vi";
+    btnLangVi.classList.add("active");
+    btnLangEn.classList.remove("active");
+    applyLanguage();
+  });
+
+  btnLangEn.addEventListener("click", () => {
+    currentLang = "en";
+    btnLangEn.classList.add("active");
+    btnLangVi.classList.remove("active");
+    applyLanguage();
+  });
+
+  // ========= LOAD PRODUCTS =========
+  async function loadProducts() {
+    try {
+      const res = await fetch("/api/products");
+      if (!res.ok) {
+        throw new Error("Failed to load products");
+      }
+      const products = await res.json();
+      
+      if (!products || products.length === 0) {
+        productGrid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #9ca3af;">
+            <div>Không có sản phẩm nào.</div>
+          </div>
+        `;
+        return;
+      }
+
+      productGrid.innerHTML = "";
+      
+      products.forEach(product => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.dataset.code = product.code;
+        card.dataset.price = product.price;
+        card.dataset.nameVi = product.name_vi;
+        card.dataset.nameEn = product.name_en;
+        card.dataset.volume = product.volume || "";
+        card.dataset.stock = product.stock || 0;
+        
+        const imagePath = product.image_path || `/static/drinks/${product.code.toLowerCase()}.png`;
+        const name = currentLang === "vi" ? product.name_vi : product.name_en;
+        const stock = parseInt(product.stock || 0, 10);
+        const isOutOfStock = stock <= 0;
+        
+        if (isOutOfStock) {
+          card.classList.add("out-of-stock");
+        }
+        
+        let stockBadge = "";
+        if (isOutOfStock) {
+          stockBadge = '<div class="stock-badge">' + (currentLang === "vi" ? "Hết hàng" : "Out of stock") + '</div>';
+        } else if (stock <= 5) {
+          stockBadge = '<div class="stock-badge low-stock">' + (currentLang === "vi" ? `Còn ${stock}` : `${stock} left`) + '</div>';
+        }
+        
+        card.innerHTML = `
+          ${stockBadge}
+          <div class="product-image-box">
+            <img src="${imagePath}" alt="${name}" onerror="this.src='/static/drinks/nuoc_suoi.png'">
+          </div>
+          <div class="product-name" data-i18n-name>${name}</div>
+          <div class="product-price" data-i18n-price>${formatCurrency(product.price)}</div>
+          <div class="product-bottom">
+            <span data-i18n-volume>${product.volume || ""}</span>
+          </div>
+          <button class="btn-add" data-btn-add ${isOutOfStock ? 'disabled' : ''}>
+            <span class="icon">＋</span>
+            <span data-i18n-add-text>${isOutOfStock ? (currentLang === "vi" ? "Hết hàng" : "Out of stock") : t("addToCart")}</span>
+          </button>
+        `;
+        
+        if (!isOutOfStock) {
+          const btn = card.querySelector("[data-btn-add]");
+          if (btn) {
+            btn.addEventListener("click", () => addToCartFromCard(card));
+          }
+        }
+        
+        productGrid.appendChild(card);
+      });
+      
+      productCards = document.querySelectorAll(".product-card");
+      
+    } catch (err) {
+      console.error("Error loading products:", err);
+      productGrid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #ef4444;">
+          <div>Lỗi tải sản phẩm. Vui lòng tải lại trang.</div>
+        </div>
+      `;
+    }
+  }
+
+  // init
+  loadProducts(); 
+  applyLanguage();
+  updateCartUI();
+  renderPaymentSummary();
+</script>
+
+</body>
+</html>
